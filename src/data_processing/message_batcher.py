@@ -1,42 +1,61 @@
 import time
+import logging
 from queue import Queue
 from threading import Thread
 
-class MessageBatcher:
+# Set up logger
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s')
+
+class MessageEmitter:
     """
-    Class to handle message batching, which collects messages and processes them
-    into batches, and sends them for further processing.
+    Class for emitting messages into the batching system.
     """
-    def __init__(self, batch_interval: int, rate: int):
-        """
-        Initializes the MessageBatcher with the batch interval and rate.
-        :param batch_interval: The time in minutes to wait before sending the batch (5 minutes).
-        :param rate: The rate of messages per minute.
-        """
-        self.batch_interval = batch_interval  # 5 minutes
-        self.rate = rate  # 10 messages per minute
-        self.queue = Queue()
-        self.batch = []
-    
-    def emit_message(self, message):
+    def emit(self, message):
         """
         Emits a message into the batcher.
         :param message: The incoming message to be added to the current batch.
         """
+        raise NotImplementedError
+
+
+class MessageBatcher(MessageEmitter):
+    """
+    Class to handle message batching, collects messages and processes them into batches.
+    """
+    def __init__(self, batch_interval: int, rate: int, max_batch_size: int = 100):
+        self.batch_interval = batch_interval  # minutes
+        self.rate = rate  # messages per minute
+        self.max_batch_size = max_batch_size
+        self.queue = Queue()
+        self.batch = []
+        self.message_count = 0
+        self.processed_batches = 0
+        logging.info(f"Batcher initialized with interval: {batch_interval} minutes, max size: {max_batch_size}")
+
+    def emit(self, message):
+        """
+        Add a message to the current batch.
+        """
+        if len(self.batch) >= self.max_batch_size:
+            logging.info(f"Batch is full, processing batch: {self.batch}")
+            self.process_batch()
         self.batch.append(message)
-    
+        self.message_count += 1
+        logging.info(f"Message emitted: {message}")
+
     def process_batch(self):
         """
-        Process and send the current batch to workers. Here we simulate batch processing.
+        Process the current batch and clear it.
         """
-        print(f"Processing batch: {self.batch}")
+        self.processed_batches += 1
+        logging.info(f"Processing batch {self.processed_batches}, total messages: {self.message_count}")
         self.batch = []
-    
+
     def start_batching(self):
         """
         Starts the batching process, triggering new batches every `batch_interval` minutes.
         """
         while True:
-            time.sleep(self.batch_interval * 60)  # Sleep for batch_interval minutes
+            time.sleep(self.batch_interval * 60)  # Wait for batch interval
             if self.batch:
                 self.process_batch()

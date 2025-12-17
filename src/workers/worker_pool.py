@@ -1,28 +1,23 @@
-from threading import Thread
+from concurrent.futures import ThreadPoolExecutor
 
 class WorkerPool:
     """
     WorkerPool class manages a pool of workers (threads) which process batches and files concurrently.
     """
     def __init__(self, num_workers: int):
-        """
-        Initializes the WorkerPool with a specified number of workers.
-        :param num_workers: Number of worker threads in the pool.
-        """
         self.num_workers = num_workers
-        self.workers = []
-    
+        self.executor = ThreadPoolExecutor(max_workers=num_workers)
+
     def create_workers(self):
         """
-        Creates and starts the worker threads.
+        Create and start the worker threads.
         """
         for _ in range(self.num_workers):
-            worker = Thread(target=self.worker_task)
-            self.workers.append(worker)
-            worker.start()
-    
+            self.executor.submit(self.worker_task)
+
     def worker_task(self):
         """
         Simulate the worker task that processes messages or files.
         """
         print("Worker processing task...")
+

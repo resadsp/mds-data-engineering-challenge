@@ -1,17 +1,20 @@
-# Step 1: Use official Python runtime as a parent image
+# Koristi zvaničnu Python sliku
 FROM python:3.9-slim
 
-# Step 2: Set the working directory in the container
+# Postavi radnu direktorijum
 WORKDIR /app
 
-# Step 3: Copy the current directory contents into the container at /app
+# Kopiraj sadržaj projekta u Docker sliku
 COPY . /app
 
-# Step 4: Install the dependencies inside the container
+# Instaliraj zavisnosti
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Step 5: Set the PYTHONPATH environment variable (for Python imports)
+# Postavi PYTHONPATH za korišćenje src foldera
 ENV PYTHONPATH=/app/src:$PYTHONPATH
 
-# Step 6: Run the tests on container startup (optional, can be replaced with your app)
-CMD ["pytest", "tests", "--cov=src", "--cov-report=html"]
+# Ekspozicija porta za Flask
+EXPOSE 5000
+
+# Pokreni aplikaciju
+CMD ["python", "src/main.py"]

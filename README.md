@@ -1,225 +1,106 @@
-# MDS Data Engineer Test
+# MDS Data Engineering Challenge
 
 ## Overview
+This project simulates a data processing system that handles message batching, file bucketing, and tournament scheduling using **Object-Oriented Programming (OOP)** and **SOLID principles**. The system consists of multiple components including data processing, file processing, tournament scheduling, and worker pool management. It is **Dockerized** for easy testing and deployment.
 
-This repository contains a solution for the MDS Data Engineer Test, focusing on building a scalable and extensible data processing system using object-oriented programming (OOP) principles and adhering to SOLID principles.
+## Project structure
+mds-data-engineering-challenge/
+│
+├── src/
+│   ├── main.py                   # Entry point for the application
+│   ├── app/
+│   │   ├── views.py              # Application views (Flask-based)
+│   │   └── __init__.py
+│   │   └── templates/
+│   │       └── stats.html        # Example HTML template
+│   ├── data_processing/
+│   │   ├── message_batcher.py    # Handles message batching
+│   │   └── __init__.py
+│   ├── file_processing/
+│   │   ├── file_bucketer.py      # Handles file bucketing and packing strategies
+│   │   └── __init__.py
+│   ├── tournament/
+│   │   ├── tournament.py         # Handles tournament scheduling and optimization
+│   │   └── __init__.py
+│   └── workers/
+│       ├── worker_pool.py        # Manages worker threads for processing
+│       └── __init__.py
+│
+├── tests/
+│   ├── test_data_processing.py   # Unit tests for message batching
+│   ├── test_file_processing.py   # Unit tests for file bucketing
+│   ├── test_tournament.py        # Unit tests for tournament scheduling
+│   ├── test_workers.py           # Unit tests for worker pool management
+│   └── __init__.py
+│
+├── .gitignore                    # Specifies files to ignore in Git
+├── docker-compose.yml            # Docker Compose configuration file
+├── Dockerfile                    # Docker configuration file
+├── README.md                     # Project documentation
+├── requirements.txt              # Python dependencies
+└── main.py                       # Entry point for the application
 
-The project involves:
-- **Batching messages** using a Poisson distribution
-- **File bucketing** for more efficient file processing
-- **Worker pool management** using threads
-- **Tournament optimization** (bonus task)
+## Key components
+- **Data Processing (`message_batcher.py`)**: Handles incoming messages and batches them for processing. Messages are collected for a defined interval and processed together as a batch.
+- **File Processing (`file_bucketer.py`)**: Manages the bucketing of files into predefined bucket sizes (e.g., 10MB). Files are packed according to a defined packing strategy, and once a bucket is full, it is sent for processing.
+- **Tournament Scheduling (`tournament.py`)**: Optimizes tournament scheduling to ensure that players are matched with as many different opponents as possible. Generates rounds of matches, with players split across multiple tables.
+- **Worker Pool (`worker_pool.py`)**: Manages a pool of worker threads to process batches of messages and files concurrently.
 
-## Project Structure
+## Requirements
+- Python 3.9+
+- Docker (for running in container)
 
-This project is structured into several key components, each addressing a specific part of the task:
+## Installation
+1. Clone the repository:
+   git clone https://github.com/resadsp/mds-data-engineering-challenge.git
+   cd mds-data-engineering-challenge
 
-```
-mds_data_engineer_test/
-├── src/                       # Source code (all Python files)
-│   ├── data_processing/        # Handling message batching
-│   │   ├── __init__.py         # Package initialization
-│   │   ├── message_batcher.py  # Logic for batching messages
-│   ├── file_processing/        # Handling file bucketing
-│   │   ├── __init__.py         # Package initialization
-│   │   ├── file_bucketer.py    # Logic for bucketing files
-│   ├── workers/                # Worker pool handling
-│   │   ├── __init__.py         # Package initialization
-│   │   ├── worker_pool.py      # Logic for managing worker pool
-│   ├── tournament/             # Bonus task: Tournament optimization
-│   │   ├── __init__.py         # Package initialization
-│   │   ├── tournament.py       # Logic for tournament optimization
-│   ├── main.py                 # Entry point for the application
-├── tests/                      # Tests
-│   ├── __init__.py             # Package initialization
-│   ├── test_data_processing.py # Tests for message batching
-│   ├── test_file_processing.py # Tests for file bucketing
-│   ├── test_workers.py         # Tests for worker pool
-│   ├── test_tournament.py      # Tests for bonus task (tournament)
-├── requirements.txt            # List of dependencies
-├── Dockerfile                  # Docker configuration
-├── .gitignore                  # Files to be ignored by git
-└── README.md                   # Project documentation
-```
+2. Install dependencies:
+   pip install -r requirements.txt
 
-## How to Set Up and Run the Project
+3. Running with Docker:
+   docker-compose up --build
+   # Builds the image based on Dockerfile and starts the container using docker-compose.yml
 
-### 1. **Clone the repository:**
-```bash
-git clone https://github.com/resadsp/mds_data_engineer_test.git
-cd mds_data_engineer_test
-```
+4. Running locally (without Docker):
+   python src/main.py
 
-### 2. **Install dependencies:**
-You can install the required dependencies using **Docker** or directly on your machine.
+5. Run tests:
+   pytest tests --cov=src --cov-report=html
+   # Coverage report will be generated in htmlcov/index.html
 
-#### Using Docker:
-Build the Docker image:
-```bash
-docker build -t mds_data_engineer_test .
-```
+## Usage
+The entry point for the application is the main.py file. It simulates the data processing system by emitting messages, processing files, and scheduling a tournament.
 
-Run the tests:
-```bash
-docker run --rm mds_data_engineer_test pytest tests --cov=src
-```
+- Run the application:
+  python src/main.py
 
-#### Directly on your machine (if not using Docker):
-Make sure you have **Python 3.9+** installed, and then run:
-```bash
-pip install -r requirements.txt
-pytest tests --cov=src
-```
+- How it works:
+  - MessageBatcher emits messages periodically and collects them into batches for processing.
+  - FileBucketer adds files and packs them into buckets before sending them to the worker pool.
+  - TournamentOptimized generates an optimized tournament schedule, ensuring minimal repeat matchups.
 
-### 3. **Running the application:**
-If you have implemented a service or need to execute the app:
+## Testing
+- Run all tests:
+  pytest tests
 
-```bash
-docker run --rm -p 5000:5000 mds_data_engineer_test
-```
+- Coverage: Tests cover all major components of the system—data processing, file bucketing, worker pool management, and tournament scheduling.
+- Mocking: Used to simulate message emissions, file sizes, and worker processing.
 
-### 4. **Running tests with coverage:**
-To check code coverage, you can use **pytest** with **coverage**:
+## Docker
+- Build and run with Docker Compose:
+  docker-compose up --build
+  # Builds the Docker image and starts the app on port 5000 exposed to the host
 
-```bash
-docker run --rm mds_data_engineer_test pytest tests --cov=src --cov-report=html
-```
+- Optional: View coverage after tests in htmlcov/index.html
 
-This will generate a **HTML coverage report** in the `htmlcov/` directory.
+## Extending the system
+- **Custom File Packing Strategy**: Create a class that inherits from FilePackingStrategy and implement pack(files, max_size).
+- **New Tournament Scheduling Logic**: Extend TournamentOptimized and override generate_round().
+- **Custom Worker Tasks**: Add new worker types managed by ThreadPoolExecutor in worker_pool.py.
 
-### 5. **Running the tournament optimization (bonus task):**
-The tournament optimization will be part of the bonus task. It ensures that players are grouped optimally to minimize repetition of opponents. You can run it using the main app or by calling `generate_round()` from the **TournamentOptimized** class.
-
-### Additional Information
-This project follows **SOLID principles** to ensure that the code is maintainable and easily extensible in the future.
+## Conclusion
+With its modular structure and Docker support, this project is easy to maintain, extend, and deploy. The use of OOP and SOLID principles ensures scalability and maintainability. Comprehensive unit tests provide confidence that the system behaves as expected.
 
 ## License
-
-This project is open source and available under the MIT License.
-
----
-
-**Bonus:**
-You will find an additional implementation for **tournament optimization** in the `src/tournament/tournament.py`. This task optimizes how players are seated at tables and minimizes repeated matchups.
-
----
-
-### Requirements
-
-Create a `requirements.txt` file with the following content:
-
-```text
-# requirements.txt
-
-pytest==6.2.4           # Test framework
-pytest-cov==2.12.1       # Coverage integration for pytest
-flask==2.0.1             # Optional: If you're creating an actual web service for your app
-```
-
----
-
-### Dockerfile
-
-Create a **Dockerfile** to package your project in a container:
-
-```dockerfile
-# Dockerfile
-
-# Step 1: Start with Python 3.9 image
-FROM python:3.9-slim
-
-# Step 2: Set the working directory inside the container
-WORKDIR /app
-
-# Step 3: Copy all files into the container
-COPY . /app
-
-# Step 4: Install the dependencies from requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Step 5: Set the PYTHONPATH environment variable
-ENV PYTHONPATH=/app/src:$PYTHONPATH
-
-# Step 6: Run the application (for testing, replace with main.py or any other entry point)
-CMD ["pytest", "tests", "--cov=src", "--cov-report=html"]
-```
-
----
-
-### .gitignore
-
-Create a **.gitignore** file to ignore unnecessary files:
-
-```gitignore
-# .gitignore
-
-# Python bytecode files
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Virtual environments
-venv/
-env/
-
-# IDE files
-.vscode/
-.idea/
-
-# Docker files
-docker-compose.override.yml
-
-# Test results
-*.log
-*.tox
-*.coverage
-*.coverage.*
-nosetests.xml
-coverage.xml
-*.hypothesis/
-```
-
----
-
-### Git Workflow
-
-1. **Initialize the Git repo:**
-   ```bash
-   git init
-   ```
-
-2. **Add all files to Git:**
-   ```bash
-   git add .
-   git commit -m "Initial commit with full project structure"
-   ```
-
-3. **Create a GitHub repo** and link it with your local:
-
-   On GitHub, create a new repository (if you don’t already have one), and then link it with:
-
-   ```bash
-   git remote add origin https://github.com/resadsp/mds_data_engineer_test.git
-   git push -u origin master
-   ```
-
----
-
-### Running Tests with Coverage
-
-To run tests and check for code coverage:
-
-```bash
-pytest tests --cov=src --cov-report=html
-```
-
-This will generate an **HTML coverage report** inside the `htmlcov/` directory.
-
----
-
-### Final Notes
-
-This project adheres to **SOLID principles** to ensure maintainability, scalability, and extensibility.
-
-**Good luck with your submission!**
+MIT License © 2025 Resad Spahovic, Python Engineer
