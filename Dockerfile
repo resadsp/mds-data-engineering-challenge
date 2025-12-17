@@ -1,20 +1,17 @@
-# Use Python 3.9 as base image
+# Step 1: Use official Python runtime as a parent image
 FROM python:3.9-slim
 
-# Set working directory in the container
+# Step 2: Set the working directory in the container
 WORKDIR /app
 
-# Copy the current directory contents into the container at /app
+# Step 3: Copy the current directory contents into the container at /app
 COPY . /app
 
-# Install dependencies from requirements.txt
+# Step 4: Install the dependencies inside the container
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Expose port for any web services if necessary
-EXPOSE 5000
+# Step 5: Set the PYTHONPATH environment variable (for Python imports)
+ENV PYTHONPATH=/app/src:$PYTHONPATH
 
-# Define environment variable (optional, example for Flask app)
-ENV FLASK_APP=src.main
-
-# Run the main.py file when the container starts
-CMD ["python", "src/main.py"]
+# Step 6: Run the tests on container startup (optional, can be replaced with your app)
+CMD ["pytest", "tests", "--cov=src", "--cov-report=html"]

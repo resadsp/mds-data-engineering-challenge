@@ -1,15 +1,11 @@
-# tests/test_data_processing.py
-
 from src.data_processing.message_batcher import MessageBatcher
-from unittest.mock import patch
-import pytest
 
-def test_message_batcher_emit_message():
-    message_batcher = MessageBatcher(batch_interval=5, rate=10)
+def test_message_batcher():
+    batcher = MessageBatcher(batch_interval=5, rate=10)
     
-    # Mock time.sleep to avoid actual delays
-    with patch('time.sleep', return_value=None):
-        message_batcher.emit_message()  # Ensure that no error occurs
-        
-    # Test that the queue has received a message
-    assert not message_batcher.queue.empty(), "Message was not added to the queue"
+    # Emit some messages
+    batcher.emit_message("Message 1")
+    batcher.emit_message("Message 2")
+    
+    # Ensure messages are added to the batch
+    assert len(batcher.batch) == 2, "Messages are not added to the batch correctly."

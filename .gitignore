@@ -1,6 +1,25 @@
+# Ignore Python bytecode files
 __pycache__/
 *.pyc
 *.pyo
-*.env
-*.DS_Store
-*.vscode
+*.pyd
+
+# Ignore virtual environments
+venv/
+env/
+
+# Ignore IDE files
+.vscode/
+.idea/
+
+# Ignore Docker files
+docker-compose.override.yml
+
+# Ignore test result files
+*.log
+*.tox
+*.coverage
+*.coverage.*
+nosetests.xml
+coverage.xml
+*.hypothesis/

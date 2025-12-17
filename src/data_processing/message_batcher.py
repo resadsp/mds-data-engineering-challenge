@@ -1,54 +1,42 @@
-# src/data_processing/message_batcher.py
-
-import random
 import time
 from queue import Queue
+from threading import Thread
 
 class MessageBatcher:
     """
-    This class simulates the emission of messages according to a Poisson distribution.
-    It creates minibatches of messages that arrive within a defined time window.
+    Class to handle message batching, which collects messages and processes them
+    into batches, and sends them for further processing.
     """
-
     def __init__(self, batch_interval: int, rate: int):
         """
-        Initializes the message batcher with batch interval and message rate.
-        
-        :param batch_interval: Time in minutes to group messages (default is 5 minutes)
-        :param rate: Rate of message generation (messages per minute)
+        Initializes the MessageBatcher with the batch interval and rate.
+        :param batch_interval: The time in minutes to wait before sending the batch (5 minutes).
+        :param rate: The rate of messages per minute.
         """
-        self.batch_interval = batch_interval
-        self.rate = rate
-        self.queue = Queue()  # Queue to hold messages temporarily
-        self._running = True
-
-    def emit_message(self):
+        self.batch_interval = batch_interval  # 5 minutes
+        self.rate = rate  # 10 messages per minute
+        self.queue = Queue()
+        self.batch = []
+    
+    def emit_message(self, message):
         """
-        Simulates the emission of messages following a Poisson distribution.
-        This method continuously emits messages to the queue at a specified rate.
+        Emits a message into the batcher.
+        :param message: The incoming message to be added to the current batch.
         """
-        while self._running:
-            wait_time = random.expovariate(self.rate / 60.0)  # Poisson waiting time in minutes
-            time.sleep(wait_time)  # Simulate waiting between messages
-            message = f"Message at {time.time()}"
-            self.queue.put(message)  # Put the message into the queue
-
+        self.batch.append(message)
+    
+    def process_batch(self):
+        """
+        Process and send the current batch to workers. Here we simulate batch processing.
+        """
+        print(f"Processing batch: {self.batch}")
+        self.batch = []
+    
     def start_batching(self):
         """
-        This method collects messages for a defined batch interval and processes them.
-        Once the interval has passed, a minibatch is sent for processing.
+        Starts the batching process, triggering new batches every `batch_interval` minutes.
         """
-        while self._running:
-            batch = []
-            start_time = time.time()
-
-            # Collect messages for 5 minutes (or defined batch interval)
-            while time.time() - start_time < self.batch_interval * 60:
-                if not self.queue.empty():
-                    batch.append(self.queue.get())
-                else:
-                    time.sleep(1)  # Sleep to prevent busy-waiting
-
-            # Process the batch (simulated)
-            print(f"Minibatch ready with {len(batch)} messages.")
-            # worker_pool.process_batch(batch)  # In real code, send the batch to the worker pool
+        while True:
+            time.sleep(self.batch_interval * 60)  # Sleep for batch_interval minutes
+            if self.batch:
+                self.process_batch()

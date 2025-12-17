@@ -1,54 +1,28 @@
-# src/workers/worker_pool.py
-
-import threading
-import time
+from threading import Thread
 
 class WorkerPool:
     """
-    A class that manages a pool of workers to concurrently process message batches and files.
+    WorkerPool class manages a pool of workers (threads) which process batches and files concurrently.
     """
-
     def __init__(self, num_workers: int):
         """
-        Initializes the worker pool with the specified number of workers.
-        
-        :param num_workers: Number of workers in the pool
+        Initializes the WorkerPool with a specified number of workers.
+        :param num_workers: Number of worker threads in the pool.
         """
         self.num_workers = num_workers
         self.workers = []
-
-    def process_batch(self, batch):
+    
+    def create_workers(self):
         """
-        Processes a batch of messages. Simulated processing delay is introduced.
-        
-        :param batch: A list of messages to process
-        """
-        print(f"Processing batch with {len(batch)} messages")
-        time.sleep(2)  # Simulate a delay for processing
-
-    def process_file(self, file):
-        """
-        Processes a file. Simulated processing delay is introduced.
-        
-        :param file: A file to process
-        """
-        print(f"Processing file of size {file['size']}MB")
-        time.sleep(1)  # Simulate a delay for processing
-
-    def start_processing(self, message_batcher, file_processor):
-        """
-        Starts the worker threads to process message batches and files concurrently.
-        
-        :param message_batcher: The message batcher instance
-        :param file_processor: The file processor instance
+        Creates and starts the worker threads.
         """
         for _ in range(self.num_workers):
-            threading.Thread(target=self._worker_task, args=(message_batcher, file_processor), daemon=True).start()
-
-    def _worker_task(self, message_batcher, file_processor):
+            worker = Thread(target=self.worker_task)
+            self.workers.append(worker)
+            worker.start()
+    
+    def worker_task(self):
         """
-        Each worker continuously checks for tasks to process: either message batches or files.
+        Simulate the worker task that processes messages or files.
         """
-        while True:
-            if not message_batcher.queue.empty():
-                batch = message_batcher.queue.get()  # Get the next batch to
+        print("Worker processing task...")
